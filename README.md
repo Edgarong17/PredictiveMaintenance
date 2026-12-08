@@ -95,3 +95,40 @@ Nota: `models/week2_best.pt` contiene los hiperparámetros del ensayo 3 de Optun
 ejecución anterior; el archivo de pesos coincide con `runs/week2/tuned.npz` (la semana 3 lo verifica).
 
 Los archivos `.csv` y `.csv.gz` están excluidos por `.gitignore`.
+
+
+## Guía práctica de ejecución
+
+1. Si aún no tienes una copia del repositorio, clónalo y entra en la carpeta del proyecto.
+
+   ```bash
+   git clone https://github.com/Edgarong17/PredictiveMaintenance.git
+   cd PredictiveMaintenance
+   ```
+
+2. Desde la raíz del proyecto, crea un entorno virtual e instala las dependencias.
+
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate
+   python -m pip install -r requirements.txt
+   ```
+
+   En Windows PowerShell, activa el entorno con `./.venv/Scripts/Activate.ps1` en lugar de `source`.
+
+3. Descarga los cinco CSV originales y colócalos en `archive/` con los nombres indicados en **Organización de los datos**. [Microsoft Azure Predictive Maintenance en Kaggle](https://www.kaggle.com/datasets/arnabbiswas1/microsoft-azure-predictive-maintenance).
+4. Registra el kernel del entorno virtual e inicia Jupyter desde la misma terminal.
+
+   ```bash
+   python -m ipykernel install --sys-prefix --name predictive-maintenance --display-name "Python (Predictive Maintenance)"
+   python -m notebook
+   ```
+
+5. Abre los notebooks en el orden indicado, selecciona el kernel **Python (Predictive Maintenance)** y ejecuta **Kernel → Restart Kernel and Run All Cells** en cada uno. Confirma que la semana 1 haya generado `week1_validation_predictions.csv.gz` antes de continuar con la semana 2. La semana 3 requiere los tres conjuntos Parquet, el modelo de la semana 2 y los archivos de `runs/week2/`.
+
+## Correcciones y mejoras realizadas
+
+- **Control de fugas de información.** Las etiquetas consideran fallas estrictamente posteriores a la hora de observación y hasta 24 horas después. Las variables de mantenimiento usan reemplazos registrados antes de esa hora. Las comprobaciones del notebook recalculan etiquetas y variables tras retirar registros posteriores a los cortes para validar que los resultados previos se conservan.
+- **Comparación sobre la misma información de entrada.** La versión de serie cruda usa cuatro canales de sensores, cinco de errores y cuatro del historial de reemplazos. Los conjuntos Parquet incluyen telemetría y etiquetas. Las predicciones de las líneas base se exportan con `machineID` y `datetime` para alinearlas con las de las redes en validación. [Cambios de la segunda entrega](https://github.com/Edgarong17/PredictiveMaintenance/commit/8e096be8436290d217796aec8102387604e262b3).
+- **Tratamiento del desbalance.** La segunda entrega compara submuestreo, sobremuestreo, ponderación y pérdida focal. La comparación usa PR-AUC, F1 por componente y la anticipación de las alertas de falla.
+- **Evaluación final de la política de mantenimiento.** La tercera entrega calibra las probabilidades y fija el umbral de alerta y los periodos de reemplazo antes de evaluar en prueba. Con esas decisiones compara los costos de actuar por alertas, reemplazar por calendario y operar hasta la falla. [Cambios de la tercera entrega](https://github.com/Edgarong17/PredictiveMaintenance/commit/124c6b093d72b46395eae1539f749ef232e0df30).
